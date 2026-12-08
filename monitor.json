@@ -1,0 +1,26 @@
+{
+  "name": "VA Buyer Signals",
+  "version": 1,
+  "created": "2026-12-08",
+  "owner": "Teo / Stealth Agents",
+  "purpose": "Find US business owners who are (a) actively looking to hire a virtual/executive assistant, or (b) whose prior VA/freelancer did not work out - warm buyers for Stealth Agents' full-time dedicated exec VA.",
+  "icp": {
+    "geo": "US (drop EU/UK unless a lawful basis is set up)",
+    "fit": "owners/founders/execs wanting a dedicated, long-term, full-time (or ~full-time) VA doing teachable admin/exec/CRM work",
+    "disqualify": ["part-time 5-20 hrs/wk", "pure offshore bargain-hunting", "agencies/recruiters selling VAs", "VA job-seekers", "AI-chatbot 'virtual assistant'"]
+  },
+  "channel": {"name": "va-buyer-signals", "url": "https://team.stealthagents.us/stealth-agents/channels/va-buyer-signals"},
+  "schedule": {"cadence": "daily", "time": "08:00 local", "cron": "0 8 * * *"},
+  "queries": [
+    {"tool": "scrapecreators.reddit.search.posts", "label": "prior-failure", "timeframe": "year", "query": "virtual assistant didn't work out"},
+    {"tool": "scrapecreators.reddit.search.posts", "label": "prior-failure", "timeframe": "year", "query": "fired my virtual assistant"},
+    {"tool": "scrapecreators.reddit.search.posts", "label": "prior-failure", "timeframe": "year", "query": "tried a virtual assistant"},
+    {"tool": "scrapecreators.reddit.search.posts", "label": "buying", "timeframe": "month", "query": "looking for an executive assistant"},
+    {"tool": "scrapecreators.reddit.search.posts", "label": "buying", "timeframe": "month", "query": "recommend a virtual assistant"},
+    {"tool": "scrapecreators.reddit.search.posts", "label": "buying", "timeframe": "month", "query": "hire a virtual assistant agency"},
+    {"tool": "scrapecreators.reddit.search.posts", "label": "buying", "timeframe": "month", "query": "outsource admin tasks"}
+  ],
+  "subreddit_allow": ["entrepreneur","entrepreneurridealong","entrepreneurs","smallbusiness","smallbusinessowner","smallbusinessesowners","smallbusinessus","businessowners","business","founderoperations","youngentrepreneur","recruitmenthub","lawfirm","dentists","medicalassistant","crmsoftware","realestate","agency","agencynewbies","amazonfba","ecommerce","insuranceagent","cfp","consulting","saas","startups","forhire","hiring"],
+  "subreddit_denylist": ["VirtualAssistantPH","VirtualAssistantPhil","buhaydigital","philippinesjobs","VAjobsPH","onlineservicesPH","Indiajobs","sidehustleIndia","chatterjobs","delhi","JobPH","LookingforJob","workfromhomejobs","remotejobsfinders","FreelanceIndia","medicalvaPH","Overemployed_PH","BusinessPH","JobsPhilippines","VirtualAssistant","VirtualExecAssistants","ExecutiveAssistants"],
+  "max_cost_per_run_usd": 0.10
+}
