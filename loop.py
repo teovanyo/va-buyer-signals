@@ -5,9 +5,10 @@ data_dir = os.environ.get("MONITOR_DATA_DIR", "/data")
 os.makedirs(data_dir, exist_ok=True)
 csv = os.path.join(data_dir, "signals.csv")
 
-# First boot with no state: seed baseline without posting.
+# First boot: run a normal scan (seeds state and posts the initial batch),
+# proving the treg + Mattermost path. Later runs dedupe against signals.csv.
 if not os.path.exists(csv):
-    subprocess.run([sys.executable, "/app/scan.py", "--baseline"], check=False)
+    subprocess.run([sys.executable, "/app/scan.py"], check=False)
 
 while True:
     now = datetime.datetime.now()
