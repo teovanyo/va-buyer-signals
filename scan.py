@@ -59,7 +59,7 @@ def fetch(q):
            "-p", "sort=relevance", "-p", "timeframe=" + q.get("timeframe", "month"),
            "-p", "trim=true"]
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=120).stdout
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=45).stdout
         d = json.loads(out)
     except Exception as e:
         print("  fetch error:", q["query"], e, file=sys.stderr)
