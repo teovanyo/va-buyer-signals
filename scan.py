@@ -11,7 +11,7 @@ Usage:
   python3 scan.py --dry-run      # fetch + print, no write, no post
   python3 scan.py --offline      # no fetch; validate config only
 """
-import csv, json, os, re, subprocess, sys, datetime, urllib.request
+import csv, json, os, re, subprocess, sys, datetime, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENV = os.path.expanduser("~/.config/stealthagents/va-buyer-signals.env")
@@ -58,13 +58,17 @@ def fetch(q):
            "-p", "query=" + q["query"], "-p", "filter=posts",
            "-p", "sort=relevance", "-p", "timeframe=" + q.get("timeframe", "month"),
            "-p", "trim=true"]
-    try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=45).stdout
-        d = json.loads(out)
-    except Exception as e:
-        print("  fetch error:", q["query"], e, file=sys.stderr)
-        return []
-    return d.get("posts") or (d.get("body") or {}).get("posts") or []
+    last = None
+    for attempt in range(3):
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=40).stdout
+            d = json.loads(out)
+            return d.get("posts") or (d.get("body") or {}).get("posts") or []
+        except Exception as e:  # treg 503/overloaded or transient -> retry
+            last = e
+            time.sleep(3)
+    print("  fetch error:", q["query"], last, file=sys.stderr)
+    return []
 
 
 def iso(ts):
