@@ -1,9 +1,28 @@
-import datetime, os, subprocess, sys, time
+import datetime, os, socket, subprocess, sys, time
 
 os.chdir("/app")
 data_dir = os.environ.get("MONITOR_DATA_DIR", "/data")
 os.makedirs(data_dir, exist_ok=True)
 csv = os.path.join(data_dir, "signals.csv")
+
+
+def net_ok():
+    for target in (("1.1.1.1", 443), ("treg.to", 443), ("team.stealthagents.us", 443)):
+        try:
+            s = socket.create_connection(target, timeout=6)
+            s.close()
+            return True
+        except Exception:
+            continue
+    return False
+
+
+def wait_net(tries=36):
+    for _ in range(tries):
+        if net_ok():
+            return True
+        time.sleep(5)
+    return False
 
 
 def heartbeat(msg):
@@ -14,12 +33,11 @@ def heartbeat(msg):
         sys.stderr.write("heartbeat failed: %r\n" % (e,))
 
 
-heartbeat("VA buyer monitor container started (server-side). signals_csv_exists=%s" % os.path.exists(csv))
+wait_net()
+heartbeat("VA buyer monitor started (server-side). signals_csv_exists=%s" % os.path.exists(csv))
 
-# First boot: run a normal scan (seeds state + posts the initial batch).
-# Capture output and report any failure to Mattermost so we can see it.
 if not os.path.exists(csv):
-    r = subprocess.run([sys.executable, "/app/scan.py"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "/app/scan.py"], capture_output=True, text=True, timeout=600)
     if r.returncode != 0 or (r.stderr or "").strip():
         heartbeat("first-run problem (rc=%s): %s" % (r.returncode, (r.stderr or r.stdout or "")[-900:]))
 
@@ -29,6 +47,7 @@ while True:
     if nxt <= now:
         nxt += datetime.timedelta(days=1)
     time.sleep((nxt - now).total_seconds())
-    r = subprocess.run([sys.executable, "/app/scan.py"], capture_output=True, text=True)
+    wait_net()
+    r = subprocess.run([sys.executable, "/app/scan.py"], capture_output=True, text=True, timeout=600)
     if r.returncode != 0 or (r.stderr or "").strip():
         heartbeat("daily-run problem (rc=%s): %s" % (r.returncode, (r.stderr or r.stdout or "")[-900:]))
